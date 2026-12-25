@@ -4,7 +4,7 @@
 
 I'm a freelance developer building digital solutions for small businesses (bars, restaurants, local shops), currently transitioning into QA Engineering.
 
-- 🔭 **Currently building:** an Android heuristic scanner for stalkerware detection, a Telegram bot (TG Fake Checker) that catches AI-generated fake/romance-scam profiles using behavioral heuristics, and the SEV&BRO car wash booking system
+- 🔭 **Currently building:** QaInspector, a Windows QA tool that turns client requirements into browser tests; an Android heuristic scanner for stalkerware detection, a Telegram bot (TG Fake Checker) that catches AI-generated fake/romance-scam profiles using behavioral heuristics, and the SEV&BRO car wash booking system
 - 🌱 **Currently studying:** AI-First Programming (SoftUni) → QA Automation → DevOps
 - 🎯 **Goal:** Junior QA Engineer role in Bulgaria
 - 🛠️ **Stack:** Kotlin/Jetpack Compose · C#/.NET · Python · JavaScript/Tailwind · Supabase · Vercel · Playwright (C#) for QA automation
@@ -17,12 +17,39 @@ I'm a freelance developer building digital solutions for small businesses (bars,
 
 | Project | Description |
 |---|---|
+| **QaInspector** *(in development)* | Windows QA tool (C#/.NET + Playwright): crawls a website, turns plain-text client requirements into AI-assisted test cases, runs only the tests I approve, and writes a plain-language Word report |
 | **SEV&BRO** | Car wash booking system — Kotlin/Jetpack Compose + Supabase + Vercel, geolocation gating, real-time notifications |
-| **Digital Menu** | White-label QR digital-menu platform (JS/Tailwind/Supabase), multi-tenant config, sold on Gumroad |
+| [**Digital Menu**](https://github.com/waitingboy-collab/digital-menu-orders) | White-label QR digital-menu platform (JS/Tailwind/Supabase), multi-tenant config, sold on Gumroad. Covered by 63 automated Playwright tests — [live demo](https://digital-menu-orders.vercel.app/?demo=1) |
 | **StalkerwareScanner** | Android app detecting stalkerware via known-package matching, hidden app & permission-abuse heuristics |
 | **TG Fake Checker** | C# Telegram bot (WTelegramClient) detecting fraudulent/AI-generated profiles, with reverse-image search |
 | **BG-RouteMaster Pro** | Route & fuel calculator, fully documented with QA test cases, root-cause analysis, and regression testing |
 | [**radoslav-portfolio**](https://waitingboy-collab.github.io/radoslav-portfolio) | Portfolio site for freelance digital solutions |
+
+---
+
+## Digital Menu | Automated Tests & Fixes
+
+[![Tests](https://github.com/waitingboy-collab/digital-menu-orders/actions/workflows/tests.yml/badge.svg)](https://github.com/waitingboy-collab/digital-menu-orders/actions/workflows/tests.yml)
+
+**63 end-to-end tests** in C#/.NET, Playwright and NUnit. GitHub Actions runs them on every push to `main` and on every pull request. They use an in-memory fake of Supabase, so no real data is touched. → [See the tests](https://github.com/waitingboy-collab/digital-menu-orders/tree/main/tests)
+
+**What they cover:** menu and search, cart and orders, table number from a QR code, reservations, admin panel, live orders board, language switching, and HTML injection from guest input.
+
+#### Defects found and fixed (December 2026)
+
+I ran 19 test cases against the demo with QaInspector: **14 passed and 5 failed**. After the fix, **all 19 passed**.
+
+| Reservation form input | Expected | Before | After |
+|---|---|---|---|
+| 0 guests | Rejected | 🔴 ACCEPTED | 🟢 REJECTED |
+| 51 guests (limit is 50) | Rejected | 🔴 ACCEPTED | 🟢 REJECTED |
+| 60 guests | Rejected | 🔴 ACCEPTED | 🟢 REJECTED |
+| Phone number "abc" | Rejected | 🔴 ACCEPTED | 🟢 REJECTED |
+| Date in the past (2020-01-01) | Rejected | 🔴 ACCEPTED | 🟢 REJECTED |
+
+Each of these cases is now a permanent regression test, together with the valid boundary values (1, 2, 4, 49 and 50 guests).
+
+**Also fixed:** low-contrast text, layout shift while the menu loads, unescaped HTML from guest input, and quotes in item names that broke the admin "Edit" button.
 
 ---
 
